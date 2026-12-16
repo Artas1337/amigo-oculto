@@ -242,7 +242,7 @@ $('sGo').onclick=async()=>{
     b.update(doc(db,'grupos',gid,'pares',i),{uid});
     b.set(doc(db,'grupos',gid,'uids',uid),{i,em:serverTimestamp()});
     await b.commit();
-    meu=i;await mostrarResultado(true);
+    meu=i;escolhido=null;await mostrarResultado(true);
   }catch(e){
     console.error(e);girando=false;
     $('sErr').textContent=feitos.has(i)?'Esse nome já foi sorteado por outro aparelho. Se for você, peça para quem organizou liberar.':'Não deu certo. Tente de novo.';
