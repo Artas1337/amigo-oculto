@@ -205,7 +205,8 @@ async function abrirGrupo(){
   const m=[G.valor&&('Valor: '+G.valor),G.data&&('Troca: '+G.data),G.nomes.length+' pessoas'].filter(Boolean);
   const pills=m.map(t=>{const p=document.createElement('span');p.className='pill';p.textContent=t;return p});
   $('meta').replaceChildren(...pills);$('rMeta').replaceChildren(...pills.map(p=>p.cloneNode(true)));
-  onSnapshot(collection(db,'grupos',gid,'uids'),q=>{
+  onSnapshot(collection(db,'grupos',gid,'uids'),{includeMetadataChanges:true},q=>{
+    if(q.metadata.hasPendingWrites)return;
     feitos=new Map();q.forEach(d=>feitos.set(d.data().i,d.id));
     const mine=q.docs.find(d=>d.id===uid);meu=mine?mine.data().i:null;
     render();
@@ -235,14 +236,15 @@ function render(){
 $('sVolta').onclick=()=>{escolhido=null;render()};
 $('sGo').onclick=async()=>{
   const i=String(escolhido),btn=$('sGo');btn.disabled=true;$('sVolta').disabled=true;$('sErr').hidden=true;
+  girando=true;
   try{
     const b=writeBatch(db);
     b.update(doc(db,'grupos',gid,'pares',i),{uid});
     b.set(doc(db,'grupos',gid,'uids',uid),{i,em:serverTimestamp()});
     await b.commit();
-    meu=i;girando=true;await mostrarResultado(true);
+    meu=i;await mostrarResultado(true);
   }catch(e){
-    console.error(e);
+    console.error(e);girando=false;
     $('sErr').textContent=feitos.has(i)?'Esse nome já foi sorteado por outro aparelho. Se for você, peça para quem organizou liberar.':'Não deu certo. Tente de novo.';
     $('sErr').hidden=false;
   }finally{btn.disabled=false;$('sVolta').disabled=false}
