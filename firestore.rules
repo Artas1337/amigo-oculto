@@ -1,0 +1,51 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    match /grupos/{g} {
+      function grupo() { return get(/databases/$(db)/documents/grupos/$(g)).data; }
+      function souAdmin() { return request.auth != null && grupo().admin == request.auth.uid; }
+
+      allow get: if true;
+      allow list: if false;
+      allow create: if request.auth != null
+        && request.resource.data.admin == request.auth.uid
+        && request.resource.data.nomes is list
+        && request.resource.data.nomes.size() >= 3
+        && request.resource.data.nomes.size() <= 200;
+      allow update, delete: if false;
+
+      // quem tirou quem: só o dono do nome consegue ler
+      match /pares/{i} {
+        allow get: if request.auth != null && resource.data.uid == request.auth.uid;
+        allow list: if false;
+        allow create: if request.auth != null
+          && getAfter(/databases/$(db)/documents/grupos/$(g)).data.admin == request.auth.uid
+          && request.resource.data.keys().hasOnly(['de', 'para', 'uid'])
+          && request.resource.data.uid == null;
+        allow update: if request.auth != null
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['uid'])
+          && (
+            // participante pegando o próprio nome (uma vez só por aparelho)
+            (resource.data.uid == null
+              && request.resource.data.uid == request.auth.uid
+              && getAfter(/databases/$(db)/documents/grupos/$(g)/uids/$(request.auth.uid)).data.i == i)
+            ||
+            // organizador liberando um nome de novo
+            (request.resource.data.uid == null && souAdmin())
+          );
+        allow delete: if false;
+      }
+
+      // quem já sorteou (público, sem revelar quem tirou quem)
+      match /uids/{u} {
+        allow read: if true;
+        allow create: if request.auth != null
+          && u == request.auth.uid
+          && request.resource.data.keys().hasOnly(['i', 'em'])
+          && getAfter(/databases/$(db)/documents/grupos/$(g)/pares/$(request.resource.data.i)).data.uid == request.auth.uid;
+        allow update: if false;
+        allow delete: if souAdmin();
+      }
+    }
+  }
+}
