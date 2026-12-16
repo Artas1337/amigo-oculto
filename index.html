@@ -24,10 +24,7 @@ body{margin:0;color:var(--ink);font:16px/1.5 Rubik,system-ui,-apple-system,sans-
 .luzes::before{content:"";position:absolute;left:-10%;right:-10%;top:-34px;height:60px;border-bottom:2px solid #2b2b22;border-radius:0 0 50% 50%}
 .lz{position:relative;width:14px;height:22px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;margin-top:var(--y);background:var(--c);box-shadow:0 0 12px 3px var(--c);animation:pisca 1.6s ease-in-out infinite;animation-delay:var(--d);border:0;padding:0;min-height:0;cursor:default}
 .lz::before{content:"";position:absolute;left:3px;top:-6px;width:8px;height:7px;background:#3a3a30;border-radius:2px}
-.lz.magica{cursor:pointer;width:16px;height:25px;animation:magica 2.4s ease-in-out infinite}
-.lz.magica::after{content:"";position:absolute;inset:-14px}
 @keyframes pisca{0%,100%{opacity:1}50%{opacity:.35;box-shadow:0 0 2px 0 var(--c)}}
-@keyframes magica{0%,100%{box-shadow:0 0 10px 3px var(--c);transform:rotate(-6deg)}50%{box-shadow:0 0 22px 8px #fff6;transform:rotate(6deg)}}
 
 main{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:4px 16px 40px;display:grid;gap:16px}
 header{text-align:center;color:var(--snow);display:grid;gap:2px;justify-items:center}
@@ -78,24 +75,10 @@ button:disabled{opacity:.45;cursor:default;transform:none}
 .ok{color:#1d7a3e;font-weight:700}
 .link{font-size:14px;overflow-wrap:anywhere;background:#fbeecf;padding:8px 10px;border-radius:10px}
 footer{position:relative;z-index:1;text-align:center;padding:0 16px 28px;color:#f3e6c8aa;font-size:13px}
-.mini{background:none;border:0;min-height:44px;min-width:44px;padding:0;display:inline-grid;place-items:center;animation:balanca 5s ease-in-out infinite}
-.mini svg{width:30px;height:30px}
-@keyframes balanca{0%,86%,100%{transform:rotate(0)}89%{transform:rotate(-14deg)}93%{transform:rotate(12deg)}96%{transform:rotate(-6deg)}}
-
-/* crédito escondido */
-#credito{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:#0009;padding:20px;cursor:pointer}
-#credito[hidden]{display:none}
-.etiqueta{position:relative;width:min(300px,86vw);background:var(--card);border-radius:18px 18px 18px 18px;padding:34px 20px 24px;text-align:center;
-  border:3px solid var(--gold);box-shadow:0 20px 50px #000a;transform-origin:50% -60px;animation:cai 1.1s cubic-bezier(.3,1.4,.5,1) both}
-.etiqueta::before{content:"";position:absolute;left:50%;top:10px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--bg);box-shadow:inset 0 0 0 3px var(--gold)}
-.etiqueta::after{content:"";position:absolute;left:50%;top:-70px;width:2px;height:82px;background:var(--gold)}
-.etiqueta small{display:block;color:var(--mute);font-size:14px}
-.etiqueta b{display:block;font-family:"Mountains of Christmas",serif;font-size:54px;line-height:1.05;color:var(--red);margin:4px 0}
-.etiqueta span{display:block;color:#174a36;font-weight:700}
-@keyframes cai{0%{transform:translateY(-120vh) rotate(-20deg)}60%{transform:translateY(0) rotate(8deg)}80%{transform:rotate(-4deg)}100%{transform:rotate(0)}}
-.brilho{position:fixed;z-index:21;pointer-events:none;width:10px;height:10px;border-radius:50%;animation:voa 1.2s ease-out forwards}
-@keyframes voa{to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
-
+.presente{margin-top:34px}
+#assin{position:fixed;right:max(10px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));z-index:5;width:44px;height:44px;min-height:0;padding:0;border:0;background:none;display:grid;place-items:center}
+#assin::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--gold);box-shadow:0 0 6px 2px #f5c04a88;animation:pisca 2.2s ease-in-out infinite}
+#assinTxt{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(max(10px,env(safe-area-inset-bottom)) + 44px);z-index:5;background:var(--card);color:var(--ink);font-size:13px;font-weight:500;padding:6px 10px;border-radius:10px;box-shadow:0 4px 14px #0006}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}#neve{display:none}}
 </style>
@@ -189,21 +172,8 @@ footer{position:relative;z-index:1;text-align:center;padding:0 16px 28px;color:#
 </section>
 </main>
 
-<footer>
-  <button class="mini" id="miniPresente" type="button" aria-label="Um presente escondido">
-    <svg viewBox="0 0 30 30" aria-hidden="true"><rect x="5" y="13" width="20" height="14" rx="2" fill="#c8202f"/><rect x="3" y="9" width="24" height="6" rx="2" fill="#9c1422"/><rect x="13" y="9" width="4" height="18" fill="#f5c04a"/><path d="M15 9C11 3 7 5 9 8C10 9.5 13 9 15 9C17 9 20 9.5 21 8C23 5 19 3 15 9Z" fill="#f5c04a"/></svg>
-  </button>
-  <div>Feliz Natal</div>
-</footer>
-
-<div id="credito" hidden>
-  <div class="etiqueta" role="dialog" aria-label="Crédito">
-    <small>com carinho, feito por</small>
-    <b>Arthur</b>
-    <span>Feliz Natal e boas festas!</span>
-    <small style="margin-top:12px">toque para fechar</small>
-  </div>
-</div>
+<button id="assin" type="button" aria-label="Crédito"></button>
+<div id="assinTxt" hidden>criado por Arthur</div>
 
 <script>
 {
@@ -220,26 +190,16 @@ if(!reduz)anda();
 
 // luzes
 const cores=['#ff4d5a','#f5c04a','#3fd27f','#5ab8ff','#ff9ad5'];
-const n=Math.max(9,Math.min(17,Math.round(innerWidth/38))),magica=Math.floor(n*0.62);
+const n=Math.max(9,Math.min(17,Math.round(innerWidth/38)));
 const lz=document.getElementById('luzes');
 lz.innerHTML=Array.from({length:n},(_,i)=>{
   const y=Math.round(Math.sin(Math.PI*(i+.5)/n)*22);
-  const c=i===magica?'#ffe9a8':cores[i%cores.length];
-  return i===magica
-    ?`<button type="button" class="lz magica" id="luzMagica" aria-label="Uma luz diferente" style="--c:${c};--y:${y}px;--d:0s"></button>`
-    :`<span class="lz" style="--c:${c};--y:${y}px;--d:${(i*.37%1.6).toFixed(2)}s"></span>`;
+  return `<span class="lz" style="--c:${cores[i%cores.length]};--y:${y}px;--d:${(i*.37%1.6).toFixed(2)}s"></span>`;
 }).join('');
 
-// crédito escondido
-const cr=document.getElementById('credito');
-const estoura=(x,y)=>{for(let i=0;i<26;i++){const s=document.createElement('i');s.className='brilho';const a=Math.random()*6.28,d=60+Math.random()*120;
-  s.style.cssText=`left:${x}px;top:${y}px;background:${cores[i%cores.length]};--dx:${Math.cos(a)*d}px;--dy:${Math.sin(a)*d}px`;document.body.append(s);setTimeout(()=>s.remove(),1300)}};
-const abre=e=>{const b=e.currentTarget.getBoundingClientRect();estoura(b.left+b.width/2,b.top+b.height/2);
-  const et=cr.querySelector('.etiqueta');et.style.animation='none';void et.offsetWidth;et.style.animation='';cr.hidden=false;
-  if(navigator.vibrate)try{navigator.vibrate([30,50,30])}catch(_){}};
-document.getElementById('luzMagica').addEventListener('click',abre);
-document.getElementById('miniPresente').addEventListener('click',abre);
-cr.addEventListener('click',()=>{cr.hidden=true});
+// crédito
+const at=document.getElementById('assinTxt');let tm;
+document.getElementById('assin').addEventListener('click',()=>{at.hidden=!at.hidden;clearTimeout(tm);if(!at.hidden)tm=setTimeout(()=>at.hidden=true,3000)});
 }
 </script>
 
