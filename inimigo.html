@@ -79,6 +79,12 @@ footer{position:relative;z-index:1;text-align:center;padding:0 16px 28px;color:#
 #assinTxt{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(max(10px,env(safe-area-inset-bottom)) + 44px);z-index:5;background:var(--card);color:var(--ink);font-size:13px;font-weight:500;padding:6px 10px;border-radius:10px;box-shadow:0 4px 14px #0006}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.dupla{border:1px solid #e5cf9c;background:#fffbef;border-radius:14px;padding:12px;display:grid;gap:8px}
+.dupla .opcao{display:flex;align-items:center;gap:10px;cursor:pointer}
+#fixar{width:20px;height:20px;accent-color:#916013}
+.dupla select{width:100%;font:inherit;font-size:16px;padding:10px;border:1px solid #cfb277;border-radius:9px;background:white;color:var(--ink)}
+#escolhas:not([hidden]){display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:10px}
 </style>
 </head>
 <body>
@@ -114,6 +120,14 @@ footer{position:relative;z-index:1;text-align:center;padding:0 16px 28px;color:#
   </div>
   <label>Participantes (um nome por linha)<textarea id="cNomes" placeholder="Ana&#10;Bruno&#10;Carla"></textarea></label>
   <p class="hint" id="cCont">Mínimo de 3 pessoas.</p>
+  <div class="dupla">
+    <label class="opcao"><input type="checkbox" id="fixar" aria-controls="escolhas">Definir uma dupla que se tira</label>
+    <div id="escolhas" hidden>
+      <label>Primeira pessoa<select id="parA"></select></label>
+      <label>Segunda pessoa<select id="parB"></select></label>
+    </div>
+    <p class="hint" id="dicaPar">Opcional. Requer pelo menos 4 participantes.</p>
+  </div>
   <p class="err" id="cErr" hidden></p>
   <button class="big" id="cGo" type="button">Criar e gerar link</button>
   <p class="hint">O painel mostra quem já participou. Cada um deve escolher apenas o próprio nome.</p>
@@ -232,24 +246,52 @@ function start(){
 function lerNomes(){
   const vistos=new Set(),out=[];
   for(const n of $('cNomes').value.split(/\n|,|;/).map(x=>x.trim().replace(/\s+/g,' ')).filter(Boolean)){
-    const k=n.toLocaleLowerCase('pt-BR');if(vistos.has(k))continue;vistos.add(k);out.push(n.slice(0,40));
+    const k=n.slice(0,40).toLocaleLowerCase('pt-BR');if(vistos.has(k))continue;vistos.add(k);out.push(n.slice(0,40));
   }
   return out;
+}
+function destinos(nomes,dupla){
+  const par=dupla.map(nome=>nomes.indexOf(nome));
+  if(par.length && (nomes.length<4 || par.length!==2 || par.includes(-1) || par[0]===par[1]))return null;
+  const roda=shuffle(nomes.map((_,i)=>i).filter(i=>!par.includes(i)));
+  const para=[];
+  roda.forEach((i,k)=>para[i]=roda[(k+1)%roda.length]);
+  if(par.length){para[par[0]]=par[1];para[par[1]]=par[0]}
+  return para;
+}
+function atualizarDupla(){
+  const nomes=lerNomes(),n=nomes.length,ativo=$('fixar').checked;
+  $('cCont').textContent=n<3?n+' de 3 participantes necessários.':n+' pessoas.';
+  $('escolhas').hidden=!ativo;
+  $('dicaPar').textContent=!ativo?'Opcional. Requer pelo menos 4 participantes.':n<4?'Adicione pelo menos 4 pessoas para formar uma dupla.':n===4?'As outras duas pessoas também vão se tirar.':'A dupla se tira. O restante participa do sorteio.';
+  const a=$('parA'),b=$('parB'),x=a.value,y=b.value;
+  for(const [campo,valor,outro] of [[a,x,y],[b,y,x]]){
+    campo.replaceChildren(new Option('Escolha',''));
+    for(const nome of nomes){
+      const item=new Option(nome,nome);
+      item.disabled=nome===outro;
+      campo.add(item);
+    }
+    campo.value=ativo&&nomes.includes(valor)?valor:'';
+  }
+  $('cErr').hidden=true;
 }
 function telaCriar(){
   $('sub').textContent='Presentes duvidosos, amizades em risco.';
   show('vCriar');
-  $('cNomes').oninput=()=>{const n=lerNomes().length;$('cCont').textContent=n<3?`${n} ${n==1?'pessoa':'pessoas'} · mínimo de 3.`:`${n} pessoas.`};
+  $('cNomes').oninput=atualizarDupla;
+  $('fixar').onchange=$('parA').onchange=$('parB').onchange=atualizarDupla;
+  atualizarDupla();
   $('cGo').onclick=async()=>{
     const nomes=lerNomes(),e=$('cErr');e.hidden=true;
     if(nomes.length<3){e.textContent='Coloque pelo menos 3 nomes.';e.hidden=false;return}
+    const para=destinos(nomes,$('fixar').checked?[$('parA').value,$('parB').value]:[]);
+    if(!para){e.textContent=nomes.length<4?'A dupla exige pelo menos 4 participantes.':'Escolha duas pessoas diferentes.';e.hidden=false;return}
     $('cGo').disabled=true;$('cGo').textContent='Sorteando…';
     try{
       const ref=doc(collection(db,'grupos')),b=writeBatch(db);
       b.set(ref,{titulo:$('cTit').value.trim()||'Inimigo Oculto',valor:$('cVal').value.trim(),data:$('cData').value.trim(),nomes,admin:uid,criado:serverTimestamp()});
-      // roda única: ninguém tira a si mesmo e não há trocas fechadas de dois
-      const ord=shuffle(nomes.map((_,i)=>i));
-      ord.forEach((de,k)=>{const para=ord[(k+1)%ord.length];b.set(doc(db,'grupos',ref.id,'pares',String(de)),{de:nomes[de],para:nomes[para],uid:null})});
+      para.forEach((alvo,de)=>b.set(doc(db,'grupos',ref.id,'pares',String(de)),{de:nomes[de],para:nomes[alvo],uid:null}));
       await b.commit();
       location.href=baseUrl+'?g='+ref.id;
     }catch(err){
