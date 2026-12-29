@@ -114,10 +114,7 @@ footer{position:relative;z-index:1;text-align:center;padding:0 16px 28px;color:#
 <section id="vCriar" class="card" hidden>
   <h2>Criar o sorteio</h2>
   <label>Nome do evento<input id="cTit" value="Inimigo Oculto" maxlength="60"></label>
-  <div class="two">
-    <label>Valor do presente<input id="cVal" placeholder="R$ 50" maxlength="30"></label>
-    <label>Data da troca<input id="cData" placeholder="24/12" maxlength="30"></label>
-  </div>
+  <label>Data da troca<input id="cData" placeholder="24/12" maxlength="30"></label>
   <label>Participantes (um nome por linha)<textarea id="cNomes" placeholder="Ana&#10;Bruno&#10;Carla"></textarea></label>
   <p class="hint" id="cCont">Mínimo de 3 pessoas.</p>
   <div class="dupla">
@@ -290,7 +287,7 @@ function telaCriar(){
     $('cGo').disabled=true;$('cGo').textContent='Sorteando…';
     try{
       const ref=doc(collection(db,'grupos')),b=writeBatch(db);
-      b.set(ref,{titulo:$('cTit').value.trim()||'Inimigo Oculto',valor:$('cVal').value.trim(),data:$('cData').value.trim(),nomes,admin:uid,criado:serverTimestamp()});
+      b.set(ref,{titulo:$('cTit').value.trim()||'Inimigo Oculto',data:$('cData').value.trim(),nomes,admin:uid,criado:serverTimestamp()});
       para.forEach((alvo,de)=>b.set(doc(db,'grupos',ref.id,'pares',String(de)),{de:nomes[de],para:nomes[alvo],uid:null}));
       await b.commit();
       location.href=baseUrl+'?g='+ref.id;
@@ -309,7 +306,7 @@ async function abrirGrupo(){
   if(!s.exists())return erro('Esse link de sorteio não existe ou foi digitado errado.');
   G=s.data();
   document.title=G.titulo;$('titulo').textContent=G.titulo;
-  const m=[G.valor&&('Valor: '+G.valor),G.data&&('Troca: '+G.data),G.nomes.length+' pessoas'].filter(Boolean);
+  const m=[G.data&&('Troca: '+G.data),G.nomes.length+' pessoas'].filter(Boolean);
   const pills=m.map(t=>{const p=document.createElement('span');p.className='pill';p.textContent=t;return p});
   $('meta').replaceChildren(...pills);$('rMeta').replaceChildren(...pills.map(p=>p.cloneNode(true)));
   onSnapshot(collection(db,'grupos',gid,'uids'),{includeMetadataChanges:true},q=>{
