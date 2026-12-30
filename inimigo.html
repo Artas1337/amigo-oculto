@@ -306,7 +306,7 @@ async function abrirGrupo(){
   if(!s.exists())return erro('Esse link de sorteio não existe ou foi digitado errado.');
   G=s.data();
   document.title=G.titulo;$('titulo').textContent=G.titulo;
-  const m=[G.data&&('Troca: '+G.data),G.nomes.length+' pessoas'].filter(Boolean);
+  const m=[G.data&&('Troca: '+G.data),G.nomes.filter(Boolean).length+' pessoas'].filter(Boolean);
   const pills=m.map(t=>{const p=document.createElement('span');p.className='pill';p.textContent=t;return p});
   $('meta').replaceChildren(...pills);$('rMeta').replaceChildren(...pills.map(p=>p.cloneNode(true)));
   onSnapshot(collection(db,'grupos',gid,'uids'),{includeMetadataChanges:true},q=>{
@@ -319,19 +319,20 @@ async function abrirGrupo(){
 
 function render(){
   if(girando)return;
-  const n=G.nomes.length,f=feitos.size;
+  const n=G.nomes.filter(Boolean).length,f=feitos.size;
   $('sub').textContent=f>=n?'Todo mundo já sorteou!':`${f} de ${n} já sortearam`;
   const adm=G.admin===uid;
   if(meu!==null){mostrarResultado(false)}
   else if(escolhido!==null){show('vConf',...(adm?['vAdm']:[]))}
   else{
     const bs=G.nomes.map((nome,i)=>{
+    if(!nome)return null;
       const b=document.createElement('button');b.type='button';b.textContent=nome;
       if(feitos.has(String(i))){b.disabled=true;b.className='done'}
       b.onclick=()=>{escolhido=i;$('confNome').textContent=nome;$('sErr').hidden=true;render()};
       return b;
     });
-    $('lista').replaceChildren(...bs);
+    $('lista').replaceChildren(...bs.filter(Boolean));
     show('vNomes',...(adm?['vAdm']:[]));
   }
   if(adm)renderAdm();
@@ -364,7 +365,7 @@ async function mostrarResultado(animar){
   const busca=getDoc(doc(db,'grupos',gid,'pares',meu)).then(s=>par=s.data()).catch(e=>{console.error(e)});
   const pr=$('presente');
   if(animar&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
-    const outros=G.nomes.filter((_,k)=>String(k)!==meu);
+    const outros=G.nomes.filter((nome,k)=>nome&&String(k)!==meu);
     pr.classList.remove('aberto');pr.classList.add('treme');
     w.className='who spin';let d=45,t=0;
     while(t<2400){w.textContent=outros[rnd(outros.length)];await new Promise(r=>setTimeout(r,d));t+=d;d*=1.1}
@@ -383,11 +384,12 @@ $('aCopy').onclick=async()=>{try{await navigator.clipboard.writeText(link());$('
 $('aZap').onclick=()=>{location.href='https://wa.me/?text='+encodeURIComponent(`${G.titulo} ✨🥂\nAbra o link, toque no seu nome e descubra seu inimigo oculto:\n${link()}`)};
 let armado=null;
 function renderAdm(){
-  const n=G.nomes.length,f=feitos.size;
+  const n=G.nomes.filter(Boolean).length,f=feitos.size;
   $('aLink').textContent=link();
   $('aProg').textContent=`${f} de ${n} já sortearam`;
   $('aBar').style.width=(100*f/n)+'%';
   const lis=G.nomes.map((nome,i)=>{
+    if(!nome)return null;
     const li=document.createElement('li'),sp=document.createElement('span');sp.textContent=nome;li.append(sp);
     const quem=feitos.get(String(i));
     if(quem){
@@ -404,7 +406,7 @@ function renderAdm(){
     }else{const p=document.createElement('span');p.className='hint';p.textContent='falta';li.append(p)}
     return li;
   });
-  $('aLista').replaceChildren(...lis);
+  $('aLista').replaceChildren(...lis.filter(Boolean));
 }
 </script>
 </body>
